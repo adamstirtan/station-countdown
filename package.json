@@ -1,0 +1,1 @@
+{"dependencies":{"vue":"^3.5.13"},"devDependencies":{"@vitejs/plugin-vue":"^5.2.1","vite":"^6.0.7"},"name":"station-countdown","private":true,"scripts":{"build":"vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}
