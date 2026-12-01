@@ -9,10 +9,15 @@ const running = ref(false)
 const showSetup = ref(false)
 const hideControls = ref(false)
 const soundOn = ref(true)
+const loopOn = ref(false)
+const loopDelaySeconds = ref(5)
+const restartInSeconds = ref(0)
 const flashing = ref(false)
 const finished = ref(false)
 
 let timerId = null
+let loopTimerId = null
+let loopTickId = null
 let endAt = 0
 let audioContext = null
 
@@ -36,7 +41,9 @@ const formattedTime = computed(() => {
 function saveSettings() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     durationSeconds: durationSeconds.value,
-    soundOn: soundOn.value
+    soundOn: soundOn.value,
+    loopOn: loopOn.value,
+    loopDelaySeconds: loopDelaySeconds.value
   }))
 }
 
@@ -46,6 +53,8 @@ function loadSettings() {
     if (!saved) return
     durationSeconds.value = Math.max(1, Number(saved.durationSeconds) || 300)
     soundOn.value = saved.soundOn !== false
+    loopOn.value = Boolean(saved.loopOn)
+    loopDelaySeconds.value = Math.max(0, Number(saved.loopDelaySeconds ?? 5) || 0)
     remainingMs.value = totalMs.value
   } catch {
     // Ignore broken saved settings and keep defaults.
@@ -82,7 +91,36 @@ function tick() {
   if (remainingMs.value <= 0) finishTimer()
 }
 
+function clearLoopRestart() {
+  clearTimeout(loopTimerId)
+  clearInterval(loopTickId)
+  loopTimerId = null
+  loopTickId = null
+  restartInSeconds.value = 0
+}
+
+function scheduleLoopRestart() {
+  clearLoopRestart()
+  const delayMs = loopDelaySeconds.value * 1000
+  if (delayMs <= 0) {
+    resetTimer()
+    startTimer()
+    return
+  }
+  const restartAt = Date.now() + delayMs
+  restartInSeconds.value = Math.ceil(delayMs / 1000)
+  loopTickId = setInterval(() => {
+    restartInSeconds.value = Math.max(0, Math.ceil((restartAt - Date.now()) / 1000))
+  }, 200)
+  loopTimerId = setTimeout(() => {
+    clearLoopRestart()
+    resetTimer()
+    startTimer()
+  }, delayMs)
+}
+
 function startTimer() {
+  clearLoopRestart()
   if (finished.value || remainingMs.value <= 0) resetTimer()
   ensureAudio()
   running.value = true
@@ -102,6 +140,7 @@ function toggleTimer() {
 }
 
 function resetTimer() {
+  clearLoopRestart()
   pauseTimer()
   finished.value = false
   flashing.value = false
@@ -115,6 +154,7 @@ function finishTimer() {
   flashing.value = true
   beep(4)
   setTimeout(() => { flashing.value = false }, 3200)
+  if (loopOn.value) scheduleLoopRestart()
 }
 
 function adjustTime(seconds) {
@@ -147,7 +187,8 @@ function onKeydown(event) {
   if (event.key.toLowerCase() === 'h') hideControls.value = !hideControls.value
 }
 
-watch([durationSeconds, soundOn], saveSettings)
+watch([durationSeconds, soundOn, loopOn, loopDelaySeconds], saveSettings)
+watch(loopOn, (on) => { if (!on) clearLoopRestart() })
 
 onMounted(() => {
   loadSettings()
@@ -156,6 +197,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearInterval(timerId)
+  clearLoopRestart()
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -177,6 +219,7 @@ onBeforeUnmount(() => {
     <section class="display" @click="hideControls && (hideControls = false)">
       <div class="timer">{{ formattedTime }}</div>
       <p class="finished" v-if="finished">Time is up</p>
+      <p class="restarting" v-if="finished && loopOn && restartInSeconds > 0">Restarting in {{ restartInSeconds }}</p>
       <div class="progress" aria-hidden="true"><span :style="{ width: `${progress * 100}%` }"></span></div>
     </section>
 
@@ -186,6 +229,7 @@ onBeforeUnmount(() => {
       <button @click="adjustTime(-60)">-1 min</button>
       <button @click="adjustTime(60)">+1 min</button>
       <label><input type="checkbox" v-model="soundOn" /> Sound</label>
+      <label><input type="checkbox" v-model="loopOn" /> Loop</label>
     </footer>
 
     <aside class="setup" v-if="showSetup && !hideControls">
@@ -208,6 +252,14 @@ onBeforeUnmount(() => {
           seconds
         </label>
         <button @click="beep(2)">Test sound</button>
+      </div>
+
+      <div class="custom-time">
+        <label><input type="checkbox" v-model="loopOn" /> Loop timer</label>
+        <label>
+          <input type="number" min="0" max="120" v-model.number="loopDelaySeconds" @change="loopDelaySeconds = Math.max(0, Number(loopDelaySeconds) || 0)" />
+          seconds before restart
+        </label>
       </div>
 
       <p class="keys">Keys: Space start or pause, R reset, F full screen, S set time, H hide controls.</p>

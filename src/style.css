@@ -86,6 +86,13 @@ h1 {
   font-weight: 950;
 }
 
+.restarting {
+  margin: .5rem 0 0;
+  font-size: clamp(1.2rem, 3vw, 2.5rem);
+  color: #e0f2fe;
+  font-weight: 800;
+}
+
 .timer {
   font-size: clamp(7rem, 27vw, 30rem);
   line-height: .9;
