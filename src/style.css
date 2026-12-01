@@ -74,11 +74,11 @@ h1 {
   min-height: 0;
 }
 
-.station-count {
+.finished {
   margin: 0;
-  font-size: clamp(1.2rem, 3vw, 2.5rem);
-  color: #cbd5e1;
-  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 6rem);
+  color: #fde68a;
+  font-weight: 950;
 }
 
 .timer {
@@ -88,13 +88,6 @@ h1 {
   letter-spacing: -.06em;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1rem 4rem rgba(0,0,0,.45);
-}
-
-.next {
-  margin: 0;
-  font-size: clamp(1.4rem, 3.5vw, 3rem);
-  color: #e0f2fe;
-  font-weight: 800;
 }
 
 .progress {
@@ -136,21 +129,6 @@ h1 {
   font-weight: 700;
 }
 
-.transition {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 2rem;
-  text-align: center;
-  font-size: clamp(3rem, 10vw, 10rem);
-  font-weight: 950;
-  line-height: 1;
-  background: rgba(5,7,13,.82);
-  color: #fde68a;
-  z-index: 5;
-}
-
 .setup {
   position: fixed;
   top: 1rem;
@@ -176,31 +154,21 @@ h1 {
 
 .presets { margin: 1rem 0; }
 
-.station-row {
+.custom-time {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
+  gap: .75rem;
   align-items: center;
-  padding: .75rem;
-  margin-bottom: .6rem;
-  border-radius: 1rem;
-  background: rgba(255,255,255,.06);
 }
 
-.station-row.active { outline: 2px solid #22d3ee; }
-
-.station-row input {
+.custom-time input {
+  width: 90px;
   border: 1px solid rgba(255,255,255,.2);
   border-radius: .6rem;
   background: #020617;
   color: #f8fafc;
   padding: .55rem;
 }
-
-.station-row .name { min-width: 180px; flex: 1; }
-.station-row input[type="number"] { width: 72px; }
-
-.add { width: 100%; }
 .keys { color: #cbd5e1; }
 
 @media (max-width: 700px) {
