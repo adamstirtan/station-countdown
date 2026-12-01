@@ -22,9 +22,9 @@ button {
 button:hover { background: rgba(255,255,255,.16); }
 
 .stage {
+  position: relative;
   min-height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  height: 100%;
   padding: clamp(1rem, 3vw, 3rem);
   background: radial-gradient(circle at 50% 35%, #172554 0, #05070d 58%);
   overflow: hidden;
@@ -40,6 +40,8 @@ button:hover { background: rgba(255,255,255,.16); }
 }
 
 .topbar {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -68,10 +70,13 @@ h1 {
 }
 
 .display {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-content: center;
+  justify-items: center;
   text-align: center;
-  min-height: 0;
+  padding: clamp(1rem, 3vw, 3rem);
 }
 
 .finished {
@@ -110,8 +115,12 @@ h1 {
 .danger .progress span { background: #f87171; }
 
 .controls {
+  position: absolute;
+  left: clamp(1rem, 3vw, 3rem);
+  right: clamp(1rem, 3vw, 3rem);
+  bottom: clamp(1rem, 3vw, 3rem);
+  z-index: 2;
   justify-content: center;
-  padding-top: 1rem;
 }
 
 .controls .primary {
